@@ -18,19 +18,21 @@ class Marker_World:
         self.marker_length = 0.080 # 44mm
 
     def spawn_markers_pb(self, mesh_folder):
+
         tag_size_m = self.marker_length  # 0.08 m
+        panel_thickness = 0.002  # small thickness for collision
 
         for tag_id, marker in self.marker_transforms.items():
-            if tag_id != 1146:  # skip everything else
-                continue
 
             # Convert mm -> meters
             pos = marker["pos"] * 0.001
 
             # Convert rotation matrix -> quaternion
-            quat = R.from_matrix(marker["rot"]).as_quat()  # x,y,z,w
+            quat = R.from_matrix(marker["rot"]).as_quat()  # (x,y,z,w)
 
+            # OBJ file for this tag
             mesh_file = os.path.join(mesh_folder, f"{tag_id}-april-marker.obj")
+
             print(f"Loading marker {tag_id}")
             print("Mesh path:", mesh_file)
 
@@ -38,81 +40,34 @@ class Marker_World:
                 print(f"[ERROR] Mesh not found: {mesh_file}")
                 continue
 
-            # Visual shape
+            # ---------- VISUAL SHAPE ----------
             visual_shape = p.createVisualShape(
+                shapeType=p.GEOM_MESH,
+                fileName=mesh_file,
+                meshScale=[1, 1, 1]  # mesh already 0.08m cube
+            )
+
+            # ---------- COLLISION SHAPE ----------
+            collision_shape = p.createCollisionShape(
                 shapeType=p.GEOM_MESH,
                 fileName=mesh_file,
                 meshScale=[1, 1, 1]
             )
 
-            # Box collision to avoid errors
-            collision_shape = p.createCollisionShape(
-                shapeType=p.GEOM_BOX,
-                halfExtents=[self.marker_length/2]*3
-            )
-
+            # ---------- CREATE BODY ----------
             marker_id = p.createMultiBody(
                 baseMass=0,
                 baseCollisionShapeIndex=collision_shape,
                 baseVisualShapeIndex=visual_shape,
-                basePosition=[pos[0], pos[1], 0.04],
+                basePosition=[pos[0], pos[1], 0.04],  # half cube height
                 baseOrientation=quat
             )
 
             self.pb_ids[tag_id] = marker_id
-            print(f"Spawned marker {tag_id} at {pos} with quaternion {quat}")
 
-    # def spawn_markers_pb(self, mesh_folder):
-
-    #     tag_size_m = self.marker_length  # 0.08 m
-    #     panel_thickness = 0.002  # small thickness for collision
-
-    #     for tag_id, marker in self.marker_transforms.items():
-
-    #         # Convert mm -> meters
-    #         pos = marker["pos"] * 0.001
-
-    #         # Convert rotation matrix -> quaternion
-    #         quat = R.from_matrix(marker["rot"]).as_quat()  # (x,y,z,w)
-
-    #         # OBJ file for this tag
-    #         mesh_file = os.path.join(mesh_folder, f"{tag_id}-april-marker.obj")
-
-    #         print(f"Loading marker {tag_id}")
-    #         print("Mesh path:", mesh_file)
-
-    #         if not os.path.exists(mesh_file):
-    #             print(f"[ERROR] Mesh not found: {mesh_file}")
-    #             continue
-
-    #         # ---------- VISUAL SHAPE ----------
-    #         visual_shape = p.createVisualShape(
-    #             shapeType=p.GEOM_MESH,
-    #             fileName=mesh_file,
-    #             meshScale=[1, 1, 1]  # mesh already 0.08m cube
-    #         )
-
-    #         # ---------- COLLISION SHAPE ----------
-    #         collision_shape = p.createCollisionShape(
-    #             shapeType=p.GEOM_MESH,
-    #             fileName=mesh_file,
-    #             meshScale=[1, 1, 1]
-    #         )
-
-    #         # ---------- CREATE BODY ----------
-    #         marker_id = p.createMultiBody(
-    #             baseMass=0,
-    #             baseCollisionShapeIndex=collision_shape,
-    #             baseVisualShapeIndex=visual_shape,
-    #             basePosition=[pos[0], pos[1], 0.04],  # half cube height
-    #             baseOrientation=quat
-    #         )
-
-    #         self.pb_ids[tag_id] = marker_id
-
-    #         print(f"Spawned marker {tag_id}")
-    #         print("Position (m):", pos)
-    #         print("Quaternion:", quat)
+            print(f"Spawned marker {tag_id}")
+            print("Position (m):", pos)
+            print("Quaternion:", quat)
 
 
     def define_marker_world(self):
