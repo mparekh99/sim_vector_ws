@@ -18,6 +18,8 @@ class Marker_World:
         self.marker_length = 0.080 # 44mm
 
     def spawn_markers_pb(self, mesh_folder):
+        
+        half_size = self.marker_length / 2 
 
         tag_size_m = self.marker_length  # 0.08 m
         panel_thickness = 0.002  # small thickness for collision
@@ -28,7 +30,37 @@ class Marker_World:
             pos = marker["pos"] * 0.001
 
             # Convert rotation matrix -> quaternion
+            rot_matrix = marker["rot"]
             quat = R.from_matrix(marker["rot"]).as_quat()  # (x,y,z,w)
+
+
+            # ---------- OFFSET MARKER CENTER ---------
+
+            if tag_id == 1139: #"pos": np.array([-500, 0, 0]),
+                pos = pos + np.array([-half_size, 0, 0])
+
+            elif tag_id == 1140: #np.array([0, 500, 0]),
+                pos = pos + np.array([0, half_size, 0])
+
+            elif tag_id == 1142: #np.array([-500, 500, 0]),
+                pos = pos + np.array([-half_size, half_size, 0])
+
+            elif tag_id == 1145: # "pos": np.array([500, 500, 0]),
+                pos = pos + np.array([half_size, half_size, 0])
+
+            elif tag_id == 1141: # "pos": np.array([500, 0, 0]),
+                pos = pos + np.array([half_size, 0, 0])
+
+            elif tag_id == 1144: #  "pos": np.array([0, -500, 0]),
+                pos = pos + np.array([0, -half_size, 0])
+
+            elif tag_id == 1146: #  "pos": np.array([-500, -500, 0]),
+                pos = pos + np.array([-half_size, -half_size, 0])
+
+            elif tag_id == 1143: #"pos": np.array([500, -500, 0]), 
+                pos = pos + np.array([half_size, -half_size, 0])
+
+
 
             # OBJ file for this tag
             mesh_file = os.path.join(mesh_folder, f"{tag_id}-april-marker.obj")

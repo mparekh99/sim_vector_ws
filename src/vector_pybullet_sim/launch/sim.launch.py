@@ -9,5 +9,6 @@ def generate_launch_description():
             package='vector_pybullet_sim',
             executable='sim_node',
             output='screen'
-        )
+        ),
+        
     ])

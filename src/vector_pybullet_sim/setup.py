@@ -38,6 +38,7 @@ setup(
     entry_points={
         'console_scripts': [
             'sim_node = vector_pybullet_sim.sim_node:main',
+            'teleop_node = vector_pybullet_sim.teleop_node:main',
         ],
     },
 )

@@ -5,7 +5,7 @@ import pybullet as p
 import pybullet_data
 from ament_index_python.packages import get_package_share_directory
 from vector_pybullet_sim.world import Marker_World
-
+from vector_pybullet_sim.sensor_node import SimSensors
 
 class VectorSim(Node):
     def __init__(self):
@@ -28,7 +28,7 @@ class VectorSim(Node):
         # load ground
         self.plane = p.loadURDF("plane.urdf")
 
-        print("MADE GROUND")
+        # print("MADE GROUND")
 
         # Get URDF path
         pkg_path = get_package_share_directory("vector_pybullet_sim")
@@ -40,13 +40,15 @@ class VectorSim(Node):
             basePosition=[0,0,0.02])
 
         # marker world
-        print("HOLA")
+        # print("HOLA")
         # texture_folder = os.path.join(pkg_path, "textures")  # PNGs folder
         april_folder = os.path.join(pkg_path, "april-tags")
         self.world = Marker_World()
-        print("ABOUT TO ENTER WORLD SPAWN", flush=True)
+        # print("ABOUT TO ENTER WORLD SPAWN", flush=True)
         self.world.spawn_markers_pb(april_folder)
-        print("CRASH?")
+        # print("CRASH?")
+
+        self.sensors  = SimSensors(self, self.vector)
 
 
         # Simulation timer
