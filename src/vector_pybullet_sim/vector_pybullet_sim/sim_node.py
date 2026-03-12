@@ -39,6 +39,18 @@ class VectorSim(Node):
             urdf_path,
             basePosition=[0,0,0.02])
 
+
+        # 🔎 DEBUG: Print all joint IDs and names
+        print("\n--- VECTOR JOINT LIST ---")
+        num_joints = p.getNumJoints(self.vector)
+
+        for i in range(num_joints):
+            joint_info = p.getJointInfo(self.vector, i)
+            joint_name = joint_info[1].decode("utf-8")
+            print(f"Joint ID: {i} | Name: {joint_name}", flush=True)
+
+        print("-------------------------\n")
+
         # marker world
         # print("HOLA")
         # texture_folder = os.path.join(pkg_path, "textures")  # PNGs folder

@@ -22,6 +22,9 @@ class SimSensors:
         self.node = node
         self.robot_id = robot_id
 
+        for wheel_joint in [3, 4, 5, 6]:  # front/rear left/right wheel links
+            p.changeDynamics(self.robot_id, wheel_joint, lateralFriction=0.0)
+
         #state 
         self.linear_vel = 0.0
         self.angular_vel = 0.0
@@ -31,6 +34,9 @@ class SimSensors:
         self.front_right = 4
         self.rear_left = 5
         self.rear_right = 6
+
+        self.left_track = 7
+        self.right_track = 8
 
         self.front_radius = 0.01314
         self.rear_radius = 0.008995
@@ -64,49 +70,62 @@ class SimSensors:
 
 
     def apply_cmd_vel(self):
+        """Apply linear and angular velocity correctly in world frame."""
+        v = self.linear_vel        # forward/backward in robot frame
+        omega = self.angular_vel   # rotation around Z
 
-        v = self.linear_vel 
-        omega = self.angular_vel
+        # Get current orientation
+        pos, orn = p.getBasePositionAndOrientation(self.robot_id)
+        rot_matrix = np.array(p.getMatrixFromQuaternion(orn)).reshape(3, 3)
 
-        # diff drive
-        v_left = v - omega * WHEELBASE / 2
-        v_right = v + omega * WHEELBASE / 2
+        # Forward direction in world frame
+        forward_world = rot_matrix[:, 0]  # X-axis of robot in world coordinates
 
-        # Convert 
-        fl = v_left / self.front_radius
-        rl = v_left / self.rear_radius
-        fr = v_right / self.front_radius
-        rr = v_right / self.rear_radius
+        # Linear velocity in world frame
+        lin_vel_world = forward_world * v
 
-        # Pybullet
-        p.setJointMotorControl2(
-            bodyUniqueId=self.robot_id,
-            jointIndex=self.front_left,
-            controlMode=p.VELOCITY_CONTROL,
-            targetVelocity=fl,
-            force=self.max_force
+        # Apply
+        p.resetBaseVelocity(
+            self.robot_id,
+            linearVelocity=lin_vel_world.tolist(),
+            angularVelocity=[0, 0, omega]
         )
-        p.setJointMotorControl2(
-            bodyUniqueId=self.robot_id,
-            jointIndex=self.rear_left,
-            controlMode=p.VELOCITY_CONTROL,
-            targetVelocity=rl,
-            force=self.max_force
-        )
-        p.setJointMotorControl2(
-            bodyUniqueId=self.robot_id,
-            jointIndex=self.front_right,
-            controlMode=p.VELOCITY_CONTROL,
-            targetVelocity=fr,
-            force=self.max_force
-        )
-        p.setJointMotorControl2(
-            bodyUniqueId=self.robot_id,
-            jointIndex=self.rear_right,
-            controlMode=p.VELOCITY_CONTROL,
-            targetVelocity=rr,
-            force=self.max_force
-        )
+
+        # # Convert 
+        # fl = v_left / self.front_radius
+        # rl = v_left / self.rear_radius
+        # fr = v_right / self.front_radius
+        # rr = v_right / self.rear_radius
+
+        # # Pybullet
+        # p.setJointMotorControl2(
+        #     bodyUniqueId=self.robot_id,
+        #     jointIndex=self.front_left,
+        #     controlMode=p.VELOCITY_CONTROL,
+        #     targetVelocity=fl,
+        #     force=self.max_force
+        # )
+        # p.setJointMotorControl2(
+        #     bodyUniqueId=self.robot_id,
+        #     jointIndex=self.rear_left,
+        #     controlMode=p.VELOCITY_CONTROL,
+        #     targetVelocity=rl,
+        #     force=self.max_force
+        # )
+        # p.setJointMotorControl2(
+        #     bodyUniqueId=self.robot_id,
+        #     jointIndex=self.front_right,
+        #     controlMode=p.VELOCITY_CONTROL,
+        #     targetVelocity=fr,
+        #     force=self.max_force
+        # )
+        # p.setJointMotorControl2(
+        #     bodyUniqueId=self.robot_id,
+        #     jointIndex=self.rear_right,
+        #     controlMode=p.VELOCITY_CONTROL,
+        #     targetVelocity=rr,
+        #     force=self.max_force
+        # )
 
 
 

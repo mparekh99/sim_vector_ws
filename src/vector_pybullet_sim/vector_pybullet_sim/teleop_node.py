@@ -8,7 +8,7 @@ from rclpy.node import Node
 from geometry_msgs.msg import Twist
 
 MOVE_STEP = 0.1    # Linear speed (m/s)
-TURN_STEP = 5.0    # Angular speed (rad/s)
+TURN_STEP = 0.8    # Angular speed (rad/s)
 
 class TeleopNode(Node):
     def __init__(self):
